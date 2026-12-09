@@ -8,8 +8,8 @@ const { Server } = require("socket.io");
 const connectDB = require("./config");
 const bodyParser = require("body-parser");
 
-const PORT = process.env.PORT || 3000;
 require("dotenv").config();
+const PORT = process.env.PORT || 3000;
 
 const userRoutes = require("./routers/userRoutes");
 const reportRoutes = require("./routers/reportRoutes");
@@ -80,13 +80,14 @@ app.use("/api/users", userRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/comments", commentRoutes);
 
+// Any other GET is a client-side route: serve the React app so deep links and refreshes work
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'frontend/build', 'index.html'));
+  res.sendFile(path.join(__dirname, 'view/build', 'index.html'));
 });
 
 // ✅ Error Handling
 app.use((req, res) => {
-  res.status(400).send("Something is broken!");
+  res.status(404).json({ message: "Not found" });
 });
 
 app.use((err, req, res, next) => {
